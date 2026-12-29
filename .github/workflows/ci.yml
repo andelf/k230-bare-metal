@@ -22,6 +22,12 @@ jobs:
           rustup toolchain install nightly --profile minimal --component rust-src --component rustfmt --component llvm-tools-preview
           rustup default nightly
 
+      - name: Add Rust LLVM tools to PATH
+        run: |
+          LLVM_BIN="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin"
+          echo "$LLVM_BIN" >> "$GITHUB_PATH"
+          echo "$LLVM_BIN/rust-objcopy"
+
       - name: Check formatting
         run: cargo fmt --check
 
