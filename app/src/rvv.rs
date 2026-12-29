@@ -26,9 +26,10 @@ pub unsafe fn rvv_demo1() {
     let mut c: [u16; 140] = [0; 140];
 
     asm!("
-        vsetvli a3, a0, e32, m8, ta, ma
+        vsetvli a3, zero, e32, m8, ta, ma
         mv {ret}, a3
         ", ret = out(reg) out,
+        out("a3") _,
     );
     println!("out: {:08x}", out);
     let mut vl = 0;
@@ -52,11 +53,18 @@ pub unsafe fn rvv_demo1() {
         mv {vl}, t0
 
     ", vl = out(reg) vl,
-        in("a0") &a as *const _ as u64,
-        in("a1") &b as *const _ as u64,
-        in("a2") &mut c as *mut _ as u64,
-        in("a4") 128,
-        in("t0") 0,
+        inout("a0") &a as *const _ as u64 => _,
+        inout("a1") &b as *const _ as u64 => _,
+        inout("a2") &mut c as *mut _ as u64 => _,
+        inout("a4") 128usize => _,
+        inout("t0") 0usize => _,
+        out("t1") _,
+        out("v0") _, out("v1") _, out("v2") _, out("v3") _,
+        out("v4") _, out("v5") _, out("v6") _, out("v7") _,
+        out("v8") _, out("v9") _, out("v10") _, out("v11") _,
+        out("v12") _, out("v13") _, out("v14") _, out("v15") _,
+        out("v16") _, out("v17") _, out("v18") _, out("v19") _,
+        out("v20") _, out("v21") _, out("v22") _, out("v23") _,
     );
 
     for i in 0..140 {
@@ -92,8 +100,10 @@ pub unsafe fn rvv_demo2() {
         vle64.v v31, (a0)
 
         ",
-        in("a0") vregs.as_ptr() as u64,
+        inout("a0") vregs.as_ptr() as u64 => _,
         in("a1") 2,
+        out("v0") _, out("v1") _, out("v2") _, out("v3") _,
+        out("v4") _, out("v31") _,
     );
 
     let mut vregs: [u128; 32] = [0x0; 32];
@@ -164,7 +174,7 @@ pub unsafe fn rvv_demo2() {
         addi a0, a0, 16
         vse64.v v31, (a0)
         ",
-        in("a0") vregs.as_mut_ptr() as u64,
+        inout("a0") vregs.as_mut_ptr() as u64 => _,
         in("a1") 2, // at least 2 element, or elase no RVV registers will be enabled
         // using 1 only enables Lower half of each register
     );
@@ -212,13 +222,19 @@ pub unsafe fn rvv_demo3() {
         sub a0, a0, t1 // desc elements
         bnez a0, 1b
     ",
-        in("a0") 1024,
-        in("a1") &a as *const _ as u64,
-        in("a2") &b as *const _ as u64,
-        in("a3") &mut c as *mut _ as u64,
+        inout("a0") 1024usize => _,
+        inout("a1") &a as *const _ as u64 => _,
+        inout("a2") &b as *const _ as u64 => _,
+        inout("a3") &mut c as *mut _ as u64 => _,
         out("t0") batch,
         out("t1") _,
         out("t2") _,
+        out("v0") _, out("v1") _, out("v2") _, out("v3") _,
+        out("v4") _, out("v5") _, out("v6") _, out("v7") _,
+        out("v8") _, out("v9") _, out("v10") _, out("v11") _,
+        out("v12") _, out("v13") _, out("v14") _, out("v15") _,
+        out("v16") _, out("v17") _, out("v18") _, out("v19") _,
+        out("v20") _, out("v21") _, out("v22") _, out("v23") _,
     );
 
     // 32 * 32 = 1024 = 128 * 8 using 8 vector registers, each 128 bits
